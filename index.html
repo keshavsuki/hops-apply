@@ -196,9 +196,11 @@ fbq('track','PageView');
         <input id="start" name="start" type="text">
         <div class="err">Let us know.</div>
       </div>
-      <div class="q">
-        <label class="t" for="resume">Link to your resume or LinkedIn</label>
-        <input id="resume" name="resume" type="url" placeholder="Optional">
+      <div class="q" data-req="link" data-name="resume">
+        <label class="t" for="resume">Link to your resume or LinkedIn <span class="req">*</span></label>
+        <div class="hint">Paste a Google Drive, Dropbox or LinkedIn link. Make sure the link is set so anyone can view it.</div>
+        <input id="resume" name="resume" type="url" inputmode="url" placeholder="https://">
+        <div class="err">Add a link to your resume or LinkedIn.</div>
       </div>
       <div class="nav"><button type="button" class="ghost" data-back>Back</button><button type="submit" class="primary" id="submitBtn">Submit application</button></div>
     </section>
@@ -258,6 +260,7 @@ fbq('track','PageView');
       if (t === 'radio' || t === 'check') good = vals(n).length > 0;
       else if (t === 'email') good = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val(n));
       else if (t === 'phone') good = val(n).replace(/\D/g,'').length >= 10;
+      else if (t === 'link') good = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}/i.test(val(n));
       else good = val(n).length > 0;
       q.classList.toggle('bad', !good);
       if (!good && ok) { ok = false; q.scrollIntoView({behavior:'smooth', block:'center'}); }

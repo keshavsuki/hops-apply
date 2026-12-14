@@ -211,7 +211,6 @@ fbq('track','PageView');
   <p class="fine">Hops and Ribbits · Norcross, GA</p>
 </div>
 
-<iframe name="gf_sink" id="gf_sink" style="display:none"></iframe>
 
 <script>
 (function(){
@@ -276,9 +275,8 @@ fbq('track','PageView');
     if (!valid(sec)) return;
     var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.textContent = 'Sending...';
     var r = role(), prefix = r === 'Live Streamer' ? 's_' : r === 'Packer' ? 'p_' : 'm_';
-    var post = document.createElement('form');
-    post.method = 'POST'; post.action = FORM; post.target = 'gf_sink'; post.style.display = 'none';
-    function add(k, v){ var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; post.appendChild(i); }
+    var body = new URLSearchParams();
+    function add(k, v){ body.append(k, v); }
     ['name','email','phone','relevant','why','start','resume'].forEach(function(k){ var v = val(k); if (v) add('entry.'+E[k], v); });
     add('entry.'+E.role, r);
     ['adult','ride','hours'].forEach(function(k){ add('entry.'+E[k], vals(k)[0]); });
@@ -292,19 +290,19 @@ fbq('track','PageView');
     add('entry.'+E.ref, ref);
     add('pageHistory', '0,' + PAGE[r] + ',4');
     add('fvv', '1');
-    document.body.appendChild(post);
-    var finished = false;
     function finish(){
-      if (finished) return; finished = true;
       if (window.fbq) fbq('track', 'Lead', {content_name: r, content_category: 'Job application'});
       form.style.display = 'none';
       document.querySelector('.progress').style.display = 'none';
       document.getElementById('done').style.display = 'block';
       window.scrollTo({top:0});
     }
-    document.getElementById('gf_sink').addEventListener('load', finish, {once:true});
-    setTimeout(finish, 4000);
-    post.submit();
+    fetch(FORM, {method: 'POST', mode: 'no-cors', body: body})
+      .then(finish)
+      .catch(function(){
+        btn.disabled = false; btn.textContent = 'Submit application';
+        alert('Something went wrong sending your application. Please check your connection and try again.');
+      });
   });
 })();
 </script>
